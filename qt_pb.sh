@@ -15,16 +15,16 @@ TURBONC_DIR="${QT_PB_DIR}/turbonc"
 LINUXCNC_CONFDIR="${HOME}/linuxcnc/configs"
 LINUXCNC_NCDIR="${HOME}/linuxcnc/nc_files"
 
-#PB_CONFIGS=(
-#	"atc_sim"
-#	"machine_setup_files"
-#	"probe_basic"
-#	"probe_basic_asm"
-#	"probe_basic_lathe"
-#	"probe_basic_lathe_mm"
-#	"probe_basic_robot"
-#	"rack_atc_sim"
-#)
+PB_CONFIGS=(
+	"atc_sim"
+	"machine_setup_files"
+	"probe_basic"
+	"probe_basic_asm"
+	"probe_basic_lathe"
+	"probe_basic_lathe_mm"
+	"probe_basic_robot"
+	"rack_atc_sim"
+)
 
 TURBONC_CONFIGS=(
 	"sim.qtpyvcp"
@@ -42,7 +42,7 @@ mkdir -p "${QT_PB_DIR}"
 for i in qtpyvcp probe_basic turbonc ; do
 	if [[ "${i}" == "qtpyvcp" ]] ; then
 		GIT_DIR="${QTPYVCP_DIR}"
-		GIT_BRANCH="qt3d0"
+		GIT_BRANCH="qt3d0-testing"
 	elif [[ "${i}" == "probe_basic" ]] ; then
 		GIT_DIR="${PB_DIR}"
 		GIT_BRANCH="pyside6"
@@ -75,11 +75,11 @@ pip install -e "${QTPYVCP_DIR}"
 qcompile "${QTPYVCP_DIR}"
 CC="clang" CXX="clang++" qnative
 
-#pip install -e "${PB_DIR}"
-#qcompile "${PB_DIR}"
+pip install -e "${PB_DIR}"
+qcompile "${PB_DIR}"
 
-pip install -e "${TURBONC_DIR}"
-qcompile "${TURBONC_DIR}"
+pip install -U turbonc
+#qcompile "${TURBONC_DIR}"
 
 mkdir -p "${HOME}/.local/share/fonts"
 
@@ -97,14 +97,14 @@ fc-cache -f
 
 echo "Done."
 
-#echo "Refreshing Probe Basic configs in LinuxCNC directory..."
+echo "Refreshing Probe Basic configs in LinuxCNC directory..."
 
 mkdir -p "${LINUXCNC_CONFDIR}"
 
-#for i in "${PB_CONFIGS[@]:?}" ; do
-#	rm -rf "${LINUXCNC_CONFDIR:?}/${i:?}"
-#	cp -arL "${PB_DIR}/configs/${i}" "${LINUXCNC_CONFDIR}/${i}"
-#done
+for i in "${PB_CONFIGS[@]:?}" ; do
+	rm -rf "${LINUXCNC_CONFDIR:?}/${i:?}"
+	cp -arL "${PB_DIR}/configs/${i}" "${LINUXCNC_CONFDIR}/${i}"
+done
 
 echo "Refreshing TurBo NC files in LinuxCNC directory..."
 

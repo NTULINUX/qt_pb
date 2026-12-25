@@ -1,5 +1,5 @@
 # qt_pb
 
-Automatically configures a venv for TurBo NC and qtpyvcp (Probe Basic temporarily disabled)
+Automatically configures a venv for Probe Basic, TurBo NC and qtpyvcp
 
 Distro-independent.
