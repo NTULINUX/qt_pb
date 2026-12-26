@@ -45,7 +45,7 @@ for i in qtpyvcp probe_basic turbonc ; do
 		GIT_BRANCH="qt3d0-testing"
 	elif [[ "${i}" == "probe_basic" ]] ; then
 		GIT_DIR="${PB_DIR}"
-		GIT_BRANCH="pyside6"
+		GIT_BRANCH="qt3d0-testing"
 	elif [[ "${i}" == "turbonc" ]] ; then
 		GIT_DIR="${TURBONC_DIR}"
 		GIT_BRANCH="pyside6"
@@ -78,8 +78,8 @@ CC="clang" CXX="clang++" qnative
 pip install -e "${PB_DIR}"
 qcompile "${PB_DIR}"
 
-pip install -U turbonc
-#qcompile "${TURBONC_DIR}"
+pip install -e "${TURBONC_DIR}"
+qcompile "${TURBONC_DIR}"
 
 mkdir -p "${HOME}/.local/share/fonts"
 
