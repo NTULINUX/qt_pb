@@ -15,15 +15,22 @@ TURBONC_DIR="${QT_PB_DIR}/turbonc"
 LINUXCNC_CONFDIR="${HOME}/linuxcnc/configs"
 LINUXCNC_NCDIR="${HOME}/linuxcnc/nc_files"
 
+QTPYVCP_CONFIGS=(
+	"widgets_test_sim"
+)
+
 PB_CONFIGS=(
 	"atc_sim"
+	"atc_sim_mm"
 	"machine_setup_files"
 	"probe_basic"
 	"probe_basic_asm"
 	"probe_basic_lathe"
 	"probe_basic_lathe_mm"
+	"probe_basic_mm"
 	"probe_basic_robot"
 	"rack_atc_sim"
+	"rack_atc_sim_mm"
 )
 
 TURBONC_CONFIGS=(
@@ -35,30 +42,27 @@ TURBONC_NCFILES=(
 	"qtpyvcp"
 )
 
-QT_PB_GIT_OPTS=(--depth=1 --single-branch)
+QT_PB_GIT_OPTS=(--depth=1 --single-branch -b pyside6)
 
 mkdir -p "${QT_PB_DIR}"
 
 for i in qtpyvcp probe_basic turbonc ; do
 	if [[ "${i}" == "qtpyvcp" ]] ; then
 		GIT_DIR="${QTPYVCP_DIR}"
-		GIT_BRANCH="qt3d0-testing"
 	elif [[ "${i}" == "probe_basic" ]] ; then
 		GIT_DIR="${PB_DIR}"
-		GIT_BRANCH="qt3d0-testing"
 	elif [[ "${i}" == "turbonc" ]] ; then
 		GIT_DIR="${TURBONC_DIR}"
-		GIT_BRANCH="pyside6"
 	fi
 
 	GIT_SRC="https://github.com/kcjengr/${i}.git"
 
 	if [[ ! -d "${GIT_DIR}" ]] ; then
-		git clone "${QT_PB_GIT_OPTS[@]}" -b "${GIT_BRANCH}" "${GIT_SRC}" "${GIT_DIR}"
+		git clone "${QT_PB_GIT_OPTS[@]}" "${GIT_SRC}" "${GIT_DIR}"
 	else
 		cd "${GIT_DIR}"
 		git clean -dxf
-		git fetch origin "${GIT_BRANCH}"
+		git fetch origin pyside6
 		git reset --hard FETCH_HEAD
 	fi
 done
@@ -97,16 +101,23 @@ fc-cache -f
 
 echo "Done."
 
-echo "Refreshing Probe Basic configs in LinuxCNC directory..."
-
 mkdir -p "${LINUXCNC_CONFDIR}"
+
+echo "Refreshing QtPyVCP configs in LinuxCNC directory..."
+
+for i in "${QTPYVCP_CONFIGS[@]:?}" ; do
+	rm -rf "${LINUXCNC_CONFDIR:?}/${i:?}"
+	cp -arL "${QTPYVCP_DIR}/configs/${i}" "${LINUXCNC_CONFDIR}/${i}"
+done
+
+echo "Refreshing Probe Basic configs in LinuxCNC directory..."
 
 for i in "${PB_CONFIGS[@]:?}" ; do
 	rm -rf "${LINUXCNC_CONFDIR:?}/${i:?}"
 	cp -arL "${PB_DIR}/configs/${i}" "${LINUXCNC_CONFDIR}/${i}"
 done
 
-echo "Refreshing TurBo NC files in LinuxCNC directory..."
+echo "Refreshing TurBoNC files in LinuxCNC directory..."
 
 mkdir -p "${LINUXCNC_NCDIR}"
 
